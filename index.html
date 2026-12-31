@@ -6,13 +6,13 @@
     <title>New Year 2027 Surprise - Vivan Educational Society</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700;800&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Telugu:wght@400;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Poppins', 'Noto Sans Telugu', sans-serif;
+            font-family: 'Outfit', 'Noto Sans Telugu', sans-serif;
             background: linear-gradient(-45deg, #090a0f, #1b2735, #2b1055, #0f2027);
             background-size: 400% 400%;
             animation: gradientBG 10s ease infinite;
@@ -154,7 +154,29 @@
             display: none;
         }
         .trade-icon { font-size: 3.2rem; margin-bottom: 8px; display: inline-block; }
-        .student-name { font-size: 1.5rem; font-weight: 800; color: #ffd700; margin-bottom: 6px; text-transform: capitalize; }
+        .student-name {
+            font-family: 'Great Vibes', 'Outfit', 'Noto Sans Telugu', cursive;
+            font-size: clamp(2rem, 8vw, 2.8rem);
+            line-height: 1.15;
+            font-weight: 700;
+            color: #ffd700;
+            margin-bottom: 8px;
+            text-transform: capitalize;
+            text-shadow: 0 0 12px rgba(255, 215, 0, 0.55), 0 3px 12px rgba(0, 0, 0, 0.5);
+        }
+        .designer-name {
+            display: inline-block;
+            margin-top: 3px;
+            font-family: 'Great Vibes', 'Outfit', cursive;
+            font-size: 1.22rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ffd700, #ffffff, #ff8c00, #ffd700);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+            letter-spacing: 0.5px;
+        }
         .trade-tag {
             display: inline-block;
             background: linear-gradient(45deg, #ff0080, #ff8c00);
@@ -196,6 +218,21 @@
             cursor: pointer;
         }
         .footer { margin-top: 18px; font-size: 0.75rem; color: #cccccc; }
+        .sound-toggle {
+            position: fixed;
+            right: 12px;
+            bottom: 12px;
+            z-index: 30;
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(255, 215, 0, 0.7);
+            border-radius: 50%;
+            background: rgba(10, 14, 28, 0.88);
+            color: #ffd700;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
         #fireworks-screen {
             display: none;
             position: fixed;
@@ -268,6 +305,7 @@
     </style>
 </head>
 <body>
+    <button type="button" id="soundToggle" class="sound-toggle" aria-label="Mute or unmute sound" onclick="toggleSound()">🔊</button>
     <div class="container">
         <div class="logo-banner">
             <img src="logo.png" alt="AP Govt, DDU-GKY, SEEDAP, Vivan Educational Society">
@@ -306,6 +344,8 @@
                 <div class="time-box"><span class="time-val" id="seconds">00</span><span class="time-label">Secs</span></div>
             </div>
             <p style="font-size: 0.8rem; color: #ccc;">సమయం అవ్వగానే ఆటోమేటిక్‌గా ఓపెన్ అవుతుంది ✨</p>
+            <a   onclick="revealGreetingCard()">⚡</a>
+
         </div>
 
         <div id="greeting-card">
@@ -320,9 +360,8 @@
         <div class="footer">
             Empowering Youth, Building Careers 🚀<br>
             © 2027 Vivan Educational Society (DDU-GKY / SEEDAP)<br>
-            Designed by <span style:"colour:Red">Sriram Adduri</span>
-            <button type="button" class="btn-unlock-now" onclick="revealGreetingCard()">.</button>
-            
+            Designed by <span class="designer-name">Sriram Adduri</span>
+
         </div>
     </div>
     <div id="fireworks-screen" aria-label="Interactive New Year fireworks">
@@ -399,6 +438,133 @@ let currentWish = "";
 let uploadedPhotoDataUrl = null;
 let countdownInterval = null;
 let fireworksCleanup = function() {};
+let audioContext = null;
+let musicGain = null;
+let effectsGain = null;
+let musicTimer = null;
+let isSoundMuted = false;
+
+function ensureAudio() {
+if (!audioContext) {
+const AudioEngine = window.AudioContext || window.webkitAudioContext;
+if (!AudioEngine) return null;
+audioContext = new AudioEngine();
+musicGain = audioContext.createGain();
+effectsGain = audioContext.createGain();
+musicGain.gain.value = 0.055;
+effectsGain.gain.value = 0.16;
+musicGain.connect(audioContext.destination);
+effectsGain.connect(audioContext.destination);
+}
+if (audioContext.state === "suspended") audioContext.resume();
+return audioContext;
+}
+
+function playMusicNote(frequency, startOffset, duration) {
+const engine = ensureAudio();
+if (!engine || isSoundMuted) return;
+const oscillator = engine.createOscillator();
+const gain = engine.createGain();
+oscillator.type = "sine";
+oscillator.frequency.value = frequency;
+gain.gain.setValueAtTime(0.0001, engine.currentTime + startOffset);
+gain.gain.exponentialRampToValueAtTime(0.75, engine.currentTime + startOffset + 0.04);
+gain.gain.exponentialRampToValueAtTime(0.0001, engine.currentTime + startOffset + duration);
+oscillator.connect(gain);
+gain.connect(musicGain);
+oscillator.start(engine.currentTime + startOffset);
+oscillator.stop(engine.currentTime + startOffset + duration + 0.05);
+}
+
+function startBackgroundMusic() {
+ensureAudio();
+if (musicTimer || isSoundMuted) return;
+const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 349.23];
+let noteIndex = 0;
+function playMusicBar() {
+if (isSoundMuted) return;
+playMusicNote(notes[noteIndex % notes.length], 0, 0.48);
+playMusicNote(notes[(noteIndex + 2) % notes.length], 0.24, 0.36);
+noteIndex++;
+}
+playMusicBar();
+musicTimer = setInterval(playMusicBar, 700);
+}
+
+function stopBackgroundMusic() {
+if (musicTimer) clearInterval(musicTimer);
+musicTimer = null;
+}
+
+function playCrackerSound() {
+const engine = ensureAudio();
+if (!engine || isSoundMuted) return;
+const duration = 0.22;
+const frameCount = Math.floor(engine.sampleRate * duration);
+const buffer = engine.createBuffer(1, frameCount, engine.sampleRate);
+const samples = buffer.getChannelData(0);
+for (let i = 0; i < frameCount; i++) {
+const decay = 1 - i / frameCount;
+samples[i] = (Math.random() * 2 - 1) * decay * decay;
+}
+const noise = engine.createBufferSource();
+const filter = engine.createBiquadFilter();
+const crackGain = engine.createGain();
+noise.buffer = buffer;
+filter.type = "bandpass";
+filter.frequency.value = 900 + Math.random() * 600;
+filter.Q.value = 0.8;
+crackGain.gain.setValueAtTime(0.9, engine.currentTime);
+crackGain.gain.exponentialRampToValueAtTime(0.001, engine.currentTime + duration);
+noise.connect(filter);
+filter.connect(crackGain);
+crackGain.connect(effectsGain);
+noise.start();
+noise.stop(engine.currentTime + duration);
+}
+
+function playRocketWhoosh() {
+const engine = ensureAudio();
+if (!engine || isSoundMuted) return;
+const oscillator = engine.createOscillator();
+const gain = engine.createGain();
+oscillator.type = "sawtooth";
+oscillator.frequency.setValueAtTime(160, engine.currentTime);
+oscillator.frequency.exponentialRampToValueAtTime(420, engine.currentTime + 0.55);
+gain.gain.setValueAtTime(0.0001, engine.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.12, engine.currentTime + 0.12);
+gain.gain.exponentialRampToValueAtTime(0.0001, engine.currentTime + 0.65);
+oscillator.connect(gain);
+gain.connect(effectsGain);
+oscillator.start();
+oscillator.stop(engine.currentTime + 0.68);
+}
+
+function playHappyNewYearSound() {
+if (isSoundMuted) return;
+if ("speechSynthesis" in window) {
+window.speechSynthesis.cancel();
+const utterance = new SpeechSynthesisUtterance("Happy New Year " + currentStudentName + ", 2027");
+utterance.lang = "en-IN";
+utterance.rate = 0.82;
+utterance.pitch = 1.08;
+utterance.volume = 1;
+window.speechSynthesis.speak(utterance);
+}
+}
+
+function toggleSound() {
+isSoundMuted = !isSoundMuted;
+const button = document.getElementById("soundToggle");
+button.innerText = isSoundMuted ? "🔇" : "🔊";
+button.setAttribute("aria-label", isSoundMuted ? "Unmute sound" : "Mute sound");
+if (isSoundMuted) {
+stopBackgroundMusic();
+if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+} else {
+startBackgroundMusic();
+}
+}
 function previewPhotoName() {
 const fileInput = document.getElementById("photoInput");
 const labelText = document.getElementById("photoLabelText");
@@ -416,6 +582,7 @@ labelText.innerText = "📸 ఫోటో సెలెక్ట్ చేయడ�
 }
 }
 function prepareSurprise() {
+startBackgroundMusic();
 const nameInput = document.getElementById("nameInput").value.trim();
 const tradeInput = document.getElementById("tradeInput").value;
 if (nameInput === "") {
@@ -478,6 +645,8 @@ startInteractiveFireworks();
 }
 function resetForm() {
 clearInterval(countdownInterval);
+stopBackgroundMusic();
+if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 fireworksCleanup();
 document.getElementById("fireworks-screen").style.display = "none";
 document.getElementById("nameInput").value = "";
@@ -521,6 +690,8 @@ function launchRocket(event) {
 const targetX = Math.max(20, Math.min(width - 20, event.clientX));
 const targetY = Math.max(55, height * (0.18 + Math.random() * 0.13));
 screen.classList.add("rocket-launched");
+startBackgroundMusic();
+playRocketWhoosh();
 rockets.push({
 x: targetX,
 y: height + 10,
@@ -535,6 +706,7 @@ revealTimer = setTimeout(showGreetingAfterFireworks, 3800);
 }
 
 function createSparks(x, y) {
+playCrackerSound();
 const hue = Math.floor(Math.random() * 360);
 const flash = context.createRadialGradient(x, y, 0, x, y, 38);
 flash.addColorStop(0, "rgba(255,255,255,0.95)");
@@ -648,6 +820,8 @@ fireworksCleanup();
 screen.style.display = "none";
 document.getElementById("greeting-card").style.display = "block";
 fireGrandFireworks();
+playCrackerSound();
+setTimeout(playHappyNewYearSound, 220);
 }
 
 function animateFireworks(timestamp) {
