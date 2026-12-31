@@ -43,23 +43,64 @@
             box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
         }
         .logo-banner {
-            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ffffff, #eef7ff, #ffffff);
             padding: 8px 10px;
             border-radius: 14px;
             margin-bottom: 14px;
+            border: 2px solid rgba(255, 215, 0, 0.65);
+            box-shadow: 0 0 18px rgba(0, 210, 255, 0.22), 0 0 28px rgba(255, 215, 0, 0.16);
+            animation: logoGlow 3s ease-in-out infinite alternate;
+        }
+        .logo-banner::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.7) 48%, transparent 68%);
+            transform: translateX(-120%);
+            animation: logoShimmer 5s ease-in-out infinite;
         }
         .logo-banner img {
+            position: relative;
+            z-index: 1;
             width: 100%;
             height: auto;
             display: block;
             border-radius: 6px;
+            animation: logoFloat 4s ease-in-out infinite;
         }
         .org-title {
-            font-size: 1.25rem;
+            font-family: 'Outfit', 'Noto Sans Telugu', sans-serif;
+            font-size: clamp(1.05rem, 4vw, 1.4rem);
             font-weight: 800;
-            color: #ffffff;
-            margin-bottom: 2px;
+            line-height: 1.2;
+            letter-spacing: 1.5px;
+            background: linear-gradient(90deg, #ffffff, #64e7ff, #ffd700, #ffffff);
+            background-size: 250% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 8px rgba(100, 231, 255, 0.35));
+            animation: shine 4s linear infinite, titleEntrance 900ms ease-out both;
+            margin: 3px 0 5px;
             text-transform: uppercase;
+        }
+        @keyframes logoGlow {
+            from { box-shadow: 0 0 14px rgba(0, 210, 255, 0.2), 0 0 20px rgba(255, 215, 0, 0.12); }
+            to { box-shadow: 0 0 23px rgba(0, 210, 255, 0.42), 0 0 34px rgba(255, 215, 0, 0.3); }
+        }
+        @keyframes logoShimmer {
+            0%, 35% { transform: translateX(-120%); }
+            70%, 100% { transform: translateX(120%); }
+        }
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-2px); }
+        }
+        @keyframes titleEntrance {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         .year-glow {
             font-size: 2.7rem;
@@ -74,7 +115,7 @@
         @keyframes shine { to { background-position: 200% center; } }
         .input-group { margin-top: 16px; text-align: left; }
         label { display: block; font-size: 0.85rem; margin-bottom: 5px; color: #f0f0f0; font-weight: 600; }
-        input[type="text"], select {
+        input[type="text"] {
             width: 100%;
             padding: 13px 14px;
             border-radius: 12px;
@@ -85,18 +126,126 @@
             outline: none;
             margin-bottom: 14px;
         }
-        select option { background: #1b2735; color: #ffffff; }
-        .photo-upload-box {
-            border: 1.5px dashed rgba(255, 215, 0, 0.65);
-            border-radius: 12px;
-            padding: 12px;
-            text-align: center;
-            background: rgba(255, 215, 0, 0.06);
-            margin-bottom: 16px;
+        .course-group {
+            min-width: 0;
+            margin: 0 0 16px;
+            padding: 0;
+            border: 0;
+        }
+        .course-group legend {
+            margin-bottom: 7px;
+            color: #f0f0f0;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .course-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .course-option {
+            position: relative;
+            display: block;
+            margin: 0;
             cursor: pointer;
         }
-        .photo-upload-box input[type="file"] { display: none; }
-        .photo-label { font-size: 0.85rem; color: #ffd700; cursor: pointer; display: block; }
+        .course-option input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+        .course-card {
+            display: flex;
+            min-height: 108px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 12px 8px;
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            text-align: center;
+            transition: border-color 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+        }
+        .course-option:hover .course-card {
+            transform: translateY(-2px);
+            border-color: rgba(255, 215, 0, 0.75);
+        }
+        .course-option input:checked + .course-card {
+            border-color: #ffd700;
+            background: linear-gradient(145deg, rgba(255, 215, 0, 0.2), rgba(255, 140, 0, 0.1));
+            box-shadow: 0 0 16px rgba(255, 215, 0, 0.2);
+        }
+        .course-option input:focus-visible + .course-card {
+            outline: 3px solid #ffffff;
+            outline-offset: 3px;
+        }
+        .course-icon { font-size: 1.7rem; line-height: 1; }
+        .course-name { font-size: 0.78rem; font-weight: 700; line-height: 1.3; }
+        .course-code { color: #ffd700; font-size: 0.72rem; font-weight: 800; }
+        .photo-upload-area { margin-bottom: 16px; }
+        .photo-file-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        .photo-upload-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 16px 12px;
+            border: 2px dashed rgba(255, 215, 0, 0.72);
+            border-radius: 14px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.12), rgba(255, 255, 255, 0.06));
+            cursor: pointer;
+            transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+        }
+        .photo-upload-box:hover {
+            border-color: #ffd700;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 255, 255, 0.1));
+            transform: translateY(-2px);
+        }
+        .photo-file-input:focus-visible + .photo-upload-box {
+            outline: 3px solid #ffffff;
+            outline-offset: 3px;
+        }
+        .photo-upload-icon { font-size: 1.8rem; line-height: 1; }
+        .photo-upload-title { color: #ffd700; font-size: 0.98rem; font-weight: 800; }
+        .photo-upload-help { color: #e2e2e2; font-size: 0.75rem; line-height: 1.45; }
+        .photo-selection {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 8px 10px;
+            border: 1px solid rgba(77, 220, 140, 0.55);
+            border-radius: 11px;
+            background: rgba(40, 180, 110, 0.12);
+            color: #b8ffd8;
+            text-align: left;
+            font-size: 0.78rem;
+            overflow-wrap: anywhere;
+        }
+        .photo-selection[hidden] { display: none; }
+        .photo-preview {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            border-radius: 50%;
+            border: 2px solid #66e6a1;
+            object-fit: cover;
+        }
         .btn-generate {
             width: 100%;
             padding: 15px;
@@ -218,21 +367,6 @@
             cursor: pointer;
         }
         .footer { margin-top: 18px; font-size: 0.75rem; color: #cccccc; }
-        .sound-toggle {
-            position: fixed;
-            right: 12px;
-            bottom: 12px;
-            z-index: 30;
-            width: 44px;
-            height: 44px;
-            border: 1px solid rgba(255, 215, 0, 0.7);
-            border-radius: 50%;
-            background: rgba(10, 14, 28, 0.88);
-            color: #ffd700;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-            cursor: pointer;
-            font-size: 1.1rem;
-        }
         #fireworks-screen {
             display: none;
             position: fixed;
@@ -302,10 +436,14 @@
             from { transform: scaleY(0.75); opacity: 0.8; }
             to { transform: scaleY(1.2); opacity: 1; }
         }
+        @media (prefers-reduced-motion: reduce) {
+            .logo-banner, .logo-banner::after, .logo-banner img, .org-title {
+                animation: none;
+            }
+        }
     </style>
 </head>
 <body>
-    <button type="button" id="soundToggle" class="sound-toggle" aria-label="Mute or unmute sound" onclick="toggleSound()">🔊</button>
     <div class="container">
         <div class="logo-banner">
             <img src="logo.png" alt="AP Govt, DDU-GKY, SEEDAP, Vivan Educational Society">
@@ -318,16 +456,40 @@
             <label for="nameInput">మీ పూర్తి పేరు (Enter Your Name):</label>
             <input type="text" id="nameInput" placeholder="ఉదా: కార్తీక్ / Kavya">
 
-            <label for="tradeInput">మీ కోర్సు (Select Your Course):</label>
-            <select id="tradeInput">
-                <option value="General Duty Assistant">🩺 General Duty Assistant (GDA)</option>
-                <option value="Multi-Skill Technician">🛠️ Multi-Skill Technician</option>
-            </select>
+            <fieldset class="course-group">
+                <legend>మీ కోర్సును ఎంచుకోండి (Select Your Course):</legend>
+                <div class="course-options">
+                    <label class="course-option">
+                        <input type="radio" name="courseInput" value="General Duty Assistant" checked>
+                        <span class="course-card">
+                            <span class="course-icon" aria-hidden="true">🩺</span>
+                            <span class="course-name">General Duty Assistant</span>
+                            <span class="course-code">GDA</span>
+                        </span>
+                    </label>
+                    <label class="course-option">
+                        <input type="radio" name="courseInput" value="Multi-Skill Technician">
+                        <span class="course-card">
+                            <span class="course-icon" aria-hidden="true">🛠️</span>
+                            <span class="course-name">Multi-Skill Technician</span>
+                            <span class="course-code">MST</span>
+                        </span>
+                    </label>
+                </div>
+            </fieldset>
 
-            <label>మీ ఫోటో (Optional - కావాలంటే యాడ్ చేయండి):</label>
-            <div class="photo-upload-box" onclick="document.getElementById('photoInput').click()">
-                <input type="file" id="photoInput" accept="image/*" onchange="previewPhotoName()">
-                <span class="photo-label" id="photoLabelText">📸 ఫోటో సెలెక్ట్ చేయడానికి ఇక్కడ క్లిక్ చేయండి (Optional)</span>
+            <label for="photoInput">మీ ఫోటోను గ్రీటింగ్ కార్డ్‌లో జోడించండి (Optional):</label>
+            <div class="photo-upload-area">
+                <input class="photo-file-input" type="file" id="photoInput" accept="image/*" onchange="previewPhotoName()">
+                <label class="photo-upload-box" for="photoInput">
+                    <span class="photo-upload-icon" aria-hidden="true">📷</span>
+                    <span class="photo-upload-title">ఫోటోను ఎంచుకోండి</span>
+                    <span class="photo-upload-help">ఇక్కడ నొక్కి మీ Gallery లేదా Files నుంచి ఫోటోను ఎంచుకోండి.<br>ఫోటో జోడించడం ఐచ్ఛికం.</span>
+                </label>
+                <div class="photo-selection" id="photoSelection" aria-live="polite" hidden>
+                    <img class="photo-preview" id="photoPreview" alt="">
+                    <span id="photoLabelText"></span>
+                </div>
             </div>
 
             <button type="button" class="btn-generate" onclick="prepareSurprise()">🎁 Lock My 2027 Surprise</button>
@@ -442,7 +604,6 @@ let audioContext = null;
 let musicGain = null;
 let effectsGain = null;
 let musicTimer = null;
-let isSoundMuted = false;
 
 function ensureAudio() {
 if (!audioContext) {
@@ -451,18 +612,17 @@ if (!AudioEngine) return null;
 audioContext = new AudioEngine();
 musicGain = audioContext.createGain();
 effectsGain = audioContext.createGain();
-musicGain.gain.value = 0.055;
-effectsGain.gain.value = 0.16;
+musicGain.gain.value = 0.18;
+effectsGain.gain.value = 0.38;
 musicGain.connect(audioContext.destination);
 effectsGain.connect(audioContext.destination);
 }
-if (audioContext.state === "suspended") audioContext.resume();
 return audioContext;
 }
 
 function playMusicNote(frequency, startOffset, duration) {
 const engine = ensureAudio();
-if (!engine || isSoundMuted) return;
+if (!engine || engine.state !== "running") return;
 const oscillator = engine.createOscillator();
 const gain = engine.createGain();
 oscillator.type = "sine";
@@ -477,12 +637,19 @@ oscillator.stop(engine.currentTime + startOffset + duration + 0.05);
 }
 
 function startBackgroundMusic() {
-ensureAudio();
-if (musicTimer || isSoundMuted) return;
+const engine = ensureAudio();
+if (!engine || musicTimer) return;
+if (engine.state !== "running") {
+engine.resume().then(function() {
+if (engine.state === "running") startBackgroundMusic();
+}).catch(function(error) {
+console.warn("Background audio could not start:", error);
+});
+return;
+}
 const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 349.23];
 let noteIndex = 0;
 function playMusicBar() {
-if (isSoundMuted) return;
 playMusicNote(notes[noteIndex % notes.length], 0, 0.48);
 playMusicNote(notes[(noteIndex + 2) % notes.length], 0.24, 0.36);
 noteIndex++;
@@ -491,14 +658,9 @@ playMusicBar();
 musicTimer = setInterval(playMusicBar, 700);
 }
 
-function stopBackgroundMusic() {
-if (musicTimer) clearInterval(musicTimer);
-musicTimer = null;
-}
-
 function playCrackerSound() {
 const engine = ensureAudio();
-if (!engine || isSoundMuted) return;
+if (!engine || engine.state !== "running") return;
 const duration = 0.22;
 const frameCount = Math.floor(engine.sampleRate * duration);
 const buffer = engine.createBuffer(1, frameCount, engine.sampleRate);
@@ -521,11 +683,23 @@ filter.connect(crackGain);
 crackGain.connect(effectsGain);
 noise.start();
 noise.stop(engine.currentTime + duration);
+
+const boom = engine.createOscillator();
+const boomGain = engine.createGain();
+boom.type = "triangle";
+boom.frequency.setValueAtTime(115, engine.currentTime);
+boom.frequency.exponentialRampToValueAtTime(48, engine.currentTime + 0.18);
+boomGain.gain.setValueAtTime(0.65, engine.currentTime);
+boomGain.gain.exponentialRampToValueAtTime(0.001, engine.currentTime + 0.2);
+boom.connect(boomGain);
+boomGain.connect(effectsGain);
+boom.start();
+boom.stop(engine.currentTime + 0.22);
 }
 
 function playRocketWhoosh() {
 const engine = ensureAudio();
-if (!engine || isSoundMuted) return;
+if (!engine || engine.state !== "running") return;
 const oscillator = engine.createOscillator();
 const gain = engine.createGain();
 oscillator.type = "sawtooth";
@@ -541,7 +715,6 @@ oscillator.stop(engine.currentTime + 0.68);
 }
 
 function playHappyNewYearSound() {
-if (isSoundMuted) return;
 if ("speechSynthesis" in window) {
 window.speechSynthesis.cancel();
 const utterance = new SpeechSynthesisUtterance("Happy New Year " + currentStudentName + ", 2027");
@@ -552,39 +725,48 @@ utterance.volume = 1;
 window.speechSynthesis.speak(utterance);
 }
 }
-
-function toggleSound() {
-isSoundMuted = !isSoundMuted;
-const button = document.getElementById("soundToggle");
-button.innerText = isSoundMuted ? "🔇" : "🔊";
-button.setAttribute("aria-label", isSoundMuted ? "Unmute sound" : "Mute sound");
-if (isSoundMuted) {
-stopBackgroundMusic();
-if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-} else {
-startBackgroundMusic();
-}
-}
 function previewPhotoName() {
 const fileInput = document.getElementById("photoInput");
 const labelText = document.getElementById("photoLabelText");
+const selection = document.getElementById("photoSelection");
+const preview = document.getElementById("photoPreview");
 if (fileInput.files && fileInput.files[0]) {
 const file = fileInput.files[0];
-labelText.innerText = "✅ ఫోటో ఎంపిక చేయబడింది: " + file.name;
+if (!file.type.startsWith("image/")) {
+fileInput.value = "";
+alert("దయచేసి image ఫైల్ మాత్రమే ఎంచుకోండి.");
+return;
+}
+labelText.innerText = "✅ ఫోటో ఎంపికైంది: " + file.name;
+selection.hidden = false;
 const reader = new FileReader();
 reader.onload = function(e) {
+if (typeof e.target.result !== "string") {
+uploadedPhotoDataUrl = null;
+selection.hidden = true;
+alert("ఈ ఫోటోను చదవలేకపోయాము. మరొక ఫోటో ప్రయత్నించండి.");
+return;
+}
 uploadedPhotoDataUrl = e.target.result;
+preview.src = uploadedPhotoDataUrl;
+};
+reader.onerror = function() {
+uploadedPhotoDataUrl = null;
+selection.hidden = true;
+fileInput.value = "";
+alert("ఈ ఫోటోను చదవలేకపోయాము. మరొక ఫోటో ప్రయత్నించండి.");
 };
 reader.readAsDataURL(file);
 } else {
 uploadedPhotoDataUrl = null;
-labelText.innerText = "📸 ఫోటో సెలెక్ట్ చేయడానికి ఇక్కడ క్లిక్ చేయండి (Optional)";
+selection.hidden = true;
+preview.removeAttribute("src");
+labelText.innerText = "";
 }
 }
 function prepareSurprise() {
-startBackgroundMusic();
 const nameInput = document.getElementById("nameInput").value.trim();
-const tradeInput = document.getElementById("tradeInput").value;
+const tradeInput = document.querySelector('input[name="courseInput"]:checked').value;
 if (nameInput === "") {
 alert("దయచేసి ముందుగా మీ పేరు ఎంటర్ చేయండి!");
 return;
@@ -645,14 +827,15 @@ startInteractiveFireworks();
 }
 function resetForm() {
 clearInterval(countdownInterval);
-stopBackgroundMusic();
 if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 fireworksCleanup();
 document.getElementById("fireworks-screen").style.display = "none";
 document.getElementById("nameInput").value = "";
 document.getElementById("photoInput").value = "";
 uploadedPhotoDataUrl = null;
-document.getElementById("photoLabelText").innerText = "📸 ఫోటో సెలెక్ట్ చేయడానికి ఇక్కడ క్లిక్ చేయండి (Optional)";
+document.getElementById("photoSelection").hidden = true;
+document.getElementById("photoPreview").removeAttribute("src");
+document.getElementById("photoLabelText").innerText = "";
 document.getElementById("greeting-card").style.display = "none";
 document.getElementById("countdown-section").style.display = "none";
 document.getElementById("sub-header").style.display = "block";
@@ -973,6 +1156,11 @@ confetti({ particleCount: 8, angle: 120, spread: 65, origin: { x: 1, y: 0.7 } })
 if (Date.now() < end) requestAnimationFrame(frame);
 }());
 }
+
+document.addEventListener("pointerdown", startBackgroundMusic);
+document.addEventListener("click", startBackgroundMusic);
+document.addEventListener("keydown", startBackgroundMusic);
+startBackgroundMusic();
 </script>
 </body>
 </html>
